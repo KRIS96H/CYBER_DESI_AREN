@@ -1,0 +1,15 @@
+{% extends "arena/base.html" %}
+{% block content %}
+<div class="row justify-content-center py-3">
+  <div class="col-md-5">
+    <div class="neon-card p-4" data-tilt="4">
+      <h3 class="brand-font text-info text-center mb-3">CREATE FIGHTER</h3>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-info w-100 fw-bold mt-2">Register</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

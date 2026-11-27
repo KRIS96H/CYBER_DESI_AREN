@@ -1,0 +1,43 @@
+{% extends "arena/base.html" %}
+{% load static %}
+{% block content %}
+<section class="row align-items-center g-4 py-3">
+  <div class="col-lg-6">
+    <span class="hero-tag">1V1 NEON STREET FIGHTER</span>
+    <h1 class="title-3d"><span class="t-cyan">CYBER-DESI</span><span class="t-pink">ARENA</span></h1>
+    <p class="lead text-secondary" style="max-width: 520px;">
+      Pick your neon warrior, charge your Shakti meter, defeat bosses to unlock them, and climb the live leaderboard.
+    </p>
+    <div class="mt-4 d-flex flex-wrap gap-3">
+      <a href="{% url 'select_fighter' %}" class="btn btn-info btn-lg fw-bold px-4">ENTER ARENA</a>
+      <a href="{% url 'leaderboard' %}" class="btn btn-outline-light btn-lg px-4">LEADERBOARD</a>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="vs-stage">
+      <div class="chakra"></div>
+      <div class="chakra inner"></div>
+      <div class="duel-wrap left">
+        <div class="neon-card duel" data-tilt="10">
+          <img src="{% static 'images/portraits/agni_portrait.png' %}" alt="Agni portrait">
+          <span class="duel-name text-info">AGNI</span>
+        </div>
+      </div>
+      <div class="vs-badge">VS</div>
+      <div class="duel-wrap right">
+        <div class="neon-card duel" data-tilt="10">
+          <img src="{% static 'images/portraits/volt_portrait.png' %}" alt="Volt portrait">
+          <span class="duel-name text-danger">VOLT</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="row g-3 mt-2">
+  <div class="col-md-4"><div class="neon-card feature" data-tilt="8"><h5>Best of 3</h5><p>Win two rounds, fill your golden Shakti bar and finish with a Super.</p></div></div>
+  <div class="col-md-4"><div class="neon-card feature" data-tilt="8"><h5>Unlock Bosses</h5><p>Defeat a boss fighter as your opponent to add them to your roster.</p></div></div>
+  <div class="col-md-4"><div class="neon-card feature" data-tilt="8"><h5>Live Leaderboard</h5><p>Every match counts toward your wins, losses and win streak.</p></div></div>
+</section>
+{% endblock %}

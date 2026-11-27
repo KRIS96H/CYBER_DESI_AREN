@@ -1,0 +1,334 @@
+@import url('https://fonts.googleapis.com/css2?family=Bungee&family=Rajdhani:wght@500;600;700&display=swap');
+
+:root {
+  --void: #07041a;
+  --ink: #120a2b;
+  --cyan: #19f3ff;
+  --magenta: #ff2e93;
+  --marigold: #ffb627;
+  --violet: #7a3cff;
+  --text: #f4f1ff;
+  --muted: #a69dd0;
+}
+
+/* ---------- Base + 3D scene ---------- */
+html { background: radial-gradient(120% 80% at 50% -10%, #2a1260 0%, #120a2b 45%, #07041a 80%) fixed, var(--void); }
+body {
+  background: transparent;
+  color: var(--text);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 500;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+/* perspective grid floor */
+body::before {
+  content: "";
+  position: fixed; left: -60%; right: -60%; bottom: 0; height: 50vh;
+  background-image:
+    linear-gradient(rgba(25, 243, 255, .38) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 46, 147, .38) 1px, transparent 1px);
+  background-size: 70px 70px;
+  transform: perspective(600px) rotateX(62deg);
+  transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(to top, #000 30%, transparent 98%);
+  mask-image: linear-gradient(to top, #000 30%, transparent 98%);
+  animation: floor 6s linear infinite;
+  z-index: -2; pointer-events: none;
+}
+@keyframes floor { to { background-position: 0 70px; } }
+/* retro striped sun */
+body::after {
+  content: "";
+  position: fixed; left: 50%; bottom: 24vh; width: 48vmin; height: 48vmin;
+  transform: translateX(-50%); border-radius: 50%;
+  background: linear-gradient(#ffb627 10%, #ff2e93 55%, #7a3cff);
+  -webkit-mask-image: repeating-linear-gradient(#000 0 14px, transparent 14px 19px);
+  mask-image: repeating-linear-gradient(#000 0 14px, transparent 14px 19px);
+  opacity: .22; z-index: -3; pointer-events: none;
+}
+:focus-visible { outline: 2px solid var(--marigold); outline-offset: 3px; }
+
+.text-info { color: var(--cyan) !important; }
+.text-warning { color: var(--marigold) !important; }
+.text-danger { color: var(--magenta) !important; }
+.text-secondary { color: var(--muted) !important; }
+
+.brand-font {
+  font-family: 'Bungee', sans-serif;
+  letter-spacing: 1.5px;
+  text-shadow: 2px 2px 0 rgba(255, 46, 147, .55);
+}
+.title-3d {
+  font-family: 'Bungee', sans-serif;
+  font-size: clamp(2.6rem, 7vw, 5.2rem);
+  line-height: .98; margin: 1rem 0;
+}
+.title-3d span { display: block; }
+.t-cyan {
+  color: #eaffff;
+  text-shadow: 1px 1px 0 #19f3ff, 2px 2px 0 #12b8c4, 3px 3px 0 #0e8a98, 4px 4px 0 #0a5f72,
+               5px 5px 0 #073a52, 6px 6px 0 #052a42, 12px 14px 24px rgba(0,0,0,.6), 0 0 40px rgba(25,243,255,.35);
+}
+.t-pink {
+  color: #fff0f7;
+  text-shadow: 1px 1px 0 #ff2e93, 2px 2px 0 #d11f78, 3px 3px 0 #a3165c, 4px 4px 0 #750f43,
+               5px 5px 0 #4d0a2e, 6px 6px 0 #33061f, 12px 14px 24px rgba(0,0,0,.6), 0 0 40px rgba(255,46,147,.35);
+}
+
+/* ---------- Navbar ---------- */
+.arena-nav {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(10, 5, 28, .94);
+  border-bottom: 1px solid rgba(25, 243, 255, .2);
+}
+.arena-nav::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan), var(--magenta), transparent);
+}
+.brand-mark {
+  font-family: 'Bungee', sans-serif; font-size: 1.3rem; text-decoration: none;
+  color: var(--cyan);
+  text-shadow: 1px 1px 0 var(--magenta), 2px 2px 0 var(--violet), 3px 3px 0 #2a1260, 0 0 18px rgba(25,243,255,.6);
+}
+.brand-mark:hover { color: #fff; }
+.nav-link-arena {
+  color: var(--text); text-decoration: none; font-weight: 700; letter-spacing: .04em;
+  padding: .3rem .7rem; border-bottom: 2px solid transparent; transition: border-color .15s, color .15s;
+}
+.nav-link-arena:hover { color: var(--cyan); border-color: var(--cyan); }
+
+/* ---------- Panels ---------- */
+.neon-card {
+  position: relative;
+  background: linear-gradient(160deg, rgba(40, 22, 90, .8), rgba(14, 8, 36, .9));
+  border: 1px solid rgba(25, 243, 255, .28);
+  border-radius: 1.1rem;
+  box-shadow: 0 1px 0 rgba(255,255,255,.08) inset, 0 18px 40px -12px rgba(0,0,0,.75), 0 0 28px rgba(25,243,255,.1);
+}
+
+/* ---------- 3D tilt (driven by the script in base.html) ---------- */
+[data-tilt] {
+  --rx: 0deg; --ry: 0deg; --by: 0deg; --tz: 0px;
+  transform: perspective(1000px) rotateX(var(--rx)) rotateY(calc(var(--ry) + var(--by))) translateZ(var(--tz));
+  transform-style: preserve-3d;
+  transition: transform .18s ease-out, box-shadow .25s, border-color .25s;
+  will-change: transform;
+}
+[data-tilt]::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.18), transparent 55%);
+  opacity: var(--glare, 0); transition: opacity .2s;
+}
+
+/* ---------- Buttons: chunky arcade keys ---------- */
+.btn {
+  --edge: #444; border-radius: .6rem; font-weight: 700; letter-spacing: .04em;
+  box-shadow: 0 5px 0 var(--edge), 0 12px 22px rgba(0,0,0,.35);
+  transition: transform .1s, box-shadow .1s, filter .15s;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--edge), 0 16px 26px rgba(0,0,0,.4); }
+.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--edge); }
+.btn-sm { box-shadow: 0 3px 0 var(--edge); }
+.btn.btn-info { --edge: #0b7f8a; background: linear-gradient(#6af8ff, #19c9d6); color: #06101c; border: 0; }
+.btn.btn-danger { --edge: #8f1050; background: linear-gradient(#ff5fae, #e0227f); color: #fff; border: 0; }
+.btn.btn-info:hover, .btn.btn-danger:hover { filter: brightness(1.1); color: inherit; }
+.btn.btn-outline-info { --edge: #0b7f8a; color: var(--cyan); border: 1px solid var(--cyan); background: rgba(25,243,255,.06); }
+.btn.btn-outline-danger { --edge: #8f1050; color: var(--magenta); border: 1px solid var(--magenta); background: rgba(255,46,147,.06); }
+.btn.btn-outline-light { --edge: #6b6490; color: var(--text); border: 1px solid rgba(255,255,255,.5); background: rgba(255,255,255,.05); }
+.btn.btn-outline-info:hover { background: var(--cyan); color: #06101c; }
+.btn.btn-outline-danger:hover { background: var(--magenta); color: #fff; }
+.btn.btn-outline-light:hover { background: #fff; color: #120a2b; }
+.badge.bg-info { background: var(--cyan) !important; }
+
+/* ---------- Forms ---------- */
+.form-select, .form-select:focus {
+  background-color: rgba(7, 4, 26, .85) !important; color: var(--text) !important;
+  border: 1px solid rgba(25, 243, 255, .4) !important; border-radius: .6rem; font-weight: 600;
+}
+.form-select:focus { box-shadow: 0 0 0 3px rgba(25, 243, 255, .25); }
+.neon-card form p { margin-bottom: 1rem; }
+.neon-card form label { display: block; font-weight: 700; color: var(--muted); margin-bottom: .25rem; }
+.neon-card form input:not([type=checkbox]):not([type=hidden]) {
+  width: 100%; background: rgba(7, 4, 26, .85); color: #fff; font: inherit;
+  border: 1px solid rgba(166, 157, 208, .35); border-radius: .6rem; padding: .55rem .8rem;
+}
+.neon-card form input:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(25,243,255,.22); }
+.neon-card form .helptext, .neon-card form ul { font-size: .85rem; color: var(--muted); }
+.neon-card form .errorlist { color: var(--magenta); list-style: none; padding: 0; margin: 0 0 .3rem; font-weight: 700; }
+
+/* ---------- Home hero ---------- */
+.hero-tag {
+  display: inline-block; padding: .25rem .9rem; font-weight: 700; letter-spacing: .06em;
+  background: var(--magenta); color: #fff; border-radius: .4rem; transform: skewX(-8deg);
+  box-shadow: 4px 4px 0 var(--violet);
+}
+.vs-stage { position: relative; height: 440px; perspective: 1100px; }
+.chakra {
+  position: absolute; left: 50%; top: 66%; width: 86%; aspect-ratio: 1; border-radius: 50%;
+  border: 2px dashed rgba(255, 182, 39, .6);
+  box-shadow: 0 0 40px rgba(255, 182, 39, .25), inset 0 0 40px rgba(255, 182, 39, .15);
+  transform: translate(-50%, -50%) rotateX(72deg); animation: spin 22s linear infinite;
+}
+.chakra.inner { width: 60%; border: 3px solid rgba(25, 243, 255, .5); animation-duration: 14s; animation-direction: reverse; }
+@keyframes spin { to { transform: translate(-50%, -50%) rotateX(72deg) rotate(360deg); } }
+.duel-wrap { position: absolute; width: 46%; top: 6%; }
+.duel-wrap.left { left: 1%; animation: slamL .9s cubic-bezier(.2, .9, .2, 1) both; }
+.duel-wrap.right { right: 1%; top: 14%; animation: slamR .9s .12s cubic-bezier(.2, .9, .2, 1) both; }
+@keyframes slamL { from { transform: translateX(-140px); opacity: 0; } }
+@keyframes slamR { from { transform: translateX(140px); opacity: 0; } }
+.duel { aspect-ratio: 3 / 4; overflow: visible; padding: 6px; }
+.duel img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: .8rem; display: block; }
+.duel-wrap.left .duel { --by: 22deg; border-color: var(--cyan); box-shadow: 0 0 36px rgba(25,243,255,.4), 0 30px 40px -10px #000; }
+.duel-wrap.right .duel { --by: -22deg; border-color: var(--magenta); box-shadow: 0 0 36px rgba(255,46,147,.4), 0 30px 40px -10px #000; }
+.duel-name {
+  position: absolute; left: 10px; bottom: 10px; font-family: 'Bungee', sans-serif; font-size: .9rem;
+  background: rgba(7,4,26,.85); padding: .15rem .6rem; border-radius: .3rem; transform: translateZ(40px);
+}
+.vs-badge {
+  position: absolute; left: 50%; top: 42%; z-index: 5; transform: translate(-50%, -50%);
+  font-family: 'Bungee', sans-serif; font-size: 2rem; color: #fff; padding: .2rem .9rem; border-radius: .4rem;
+  background: linear-gradient(#ffcf5a, #ff7a1a); text-shadow: 2px 2px 0 #7a2a00; box-shadow: 0 5px 0 #8f4200, 0 0 30px rgba(255,182,39,.6);
+  animation: pop .5s .85s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+@keyframes pop { from { transform: translate(-50%, -50%) scale(0); } }
+.feature { padding: 1.1rem 1.3rem; }
+.feature h5 { font-family: 'Bungee', sans-serif; font-size: 1rem; color: var(--marigold); margin-bottom: .3rem; }
+.feature p { margin: 0; color: var(--muted); }
+
+/* ---------- Select screen ---------- */
+.vs-strip { display: flex; align-items: stretch; gap: 1rem; margin-bottom: 1.25rem; }
+.vs-strip .slot {
+  flex: 1; padding: .6rem 1rem; border-radius: .7rem; background: rgba(7,4,26,.7); border-left: 5px solid;
+}
+.vs-strip .slot small { display: block; color: var(--muted); font-weight: 700; }
+.vs-strip .slot strong { font-family: 'Bungee', sans-serif; font-size: 1.15rem; }
+.slot-p1 { border-color: var(--cyan); }
+.slot-p1 strong { color: var(--cyan); }
+.slot-p2 { border-color: var(--magenta); text-align: right; border-left: 0 !important; border-right: 5px solid var(--magenta); }
+.slot-p2 strong { color: var(--magenta); }
+.vs-strip .vs-mini { align-self: center; font-family: 'Bungee', sans-serif; color: var(--marigold); font-size: 1.4rem; text-shadow: 2px 2px 0 #7a2a00; }
+
+.fighter-card { cursor: pointer; overflow: visible; }
+.fighter-card:hover { --tz: 14px; border-color: var(--cyan); box-shadow: 0 24px 36px -12px #000, 0 0 24px rgba(25,243,255,.3); }
+.fighter-card .portrait {
+  position: relative; aspect-ratio: 3 / 4; border-radius: .8rem; overflow: hidden; margin-bottom: .75rem;
+  background: radial-gradient(circle at 50% 30%, #3b2380, #120a2b); transform: translateZ(28px);
+  box-shadow: 0 14px 24px -8px rgba(0,0,0,.8);
+}
+.fighter-card .portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.fighter-card .portrait-fallback {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: 'Bungee', sans-serif; font-size: 4rem; color: rgba(255,255,255,.18);
+}
+.fighter-card .info { transform: translateZ(14px); }
+.fighter-card[data-unlocked="false"] .portrait img { filter: grayscale(1) brightness(.45); }
+.fighter-card[data-unlocked="false"] .portrait::after {
+  content: "🔒"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.5rem;
+}
+.fighter-card.selected-p1 { border: 2px solid var(--cyan); --tz: 34px; box-shadow: 0 0 30px rgba(25,243,255,.55), 0 28px 36px -12px #000; }
+.fighter-card.selected-p2 { border: 2px solid var(--magenta); --tz: 34px; box-shadow: 0 0 30px rgba(255,46,147,.55), 0 28px 36px -12px #000; }
+.fighter-card.selected-p1::before, .fighter-card.selected-p2::before {
+  position: absolute; top: -12px; z-index: 3; padding: .05rem .6rem; border-radius: .3rem;
+  font-family: 'Bungee', sans-serif; font-size: .85rem; transform: translateZ(50px);
+}
+.fighter-card.selected-p1::before { content: "P1"; left: 12px; background: var(--cyan); color: #06101c; }
+.fighter-card.selected-p2::before { content: "P2"; right: 12px; background: var(--magenta); color: #fff; }
+.fighter-card.selected-p1.selected-p2::before { content: "P1 + P2"; left: 12px; right: auto; background: var(--marigold); color: #06101c; }
+
+/* ---------- Fight screen ---------- */
+.arena-frame {
+  padding: 5px; border-radius: .9rem;
+  background: linear-gradient(135deg, var(--cyan), var(--violet), var(--magenta));
+  box-shadow: 0 24px 40px -14px #000, 0 0 40px rgba(122, 60, 255, .35);
+}
+.arena-frame canvas { display: block; border: 0 !important; border-radius: .6rem !important; }
+.timer-chip {
+  min-width: 4.2rem; padding: .1rem .7rem; border-radius: .6rem; text-align: center;
+  background: #07041a; border: 2px solid var(--marigold); box-shadow: 0 4px 0 #8a5a00, 0 0 18px rgba(255,182,39,.35);
+}
+.hud-name { font-family: 'Bungee', sans-serif; font-size: 1.15rem; }
+.controls-hint { font-size: .95rem; }
+
+/* ---------- Leaderboard ---------- */
+.table { --bs-table-bg: transparent; --bs-table-striped-bg: rgba(255,255,255,.035); --bs-table-color: var(--text); }
+.table thead th { color: var(--muted); border-bottom: 2px solid rgba(25,243,255,.35); font-weight: 700; }
+.table tbody tr { transition: transform .15s, background .15s; }
+.table tbody tr:hover { transform: perspective(600px) translateZ(14px) scale(1.012); background: rgba(25,243,255,.1); position: relative; }
+.rank {
+  display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
+  font-family: 'Bungee', sans-serif; font-size: .85rem; background: rgba(255,255,255,.08);
+}
+.rank-1 { background: linear-gradient(#ffe27a, #e09a00); color: #3a2500; box-shadow: 0 3px 0 #8a5a00, 0 0 16px rgba(255,182,39,.6); }
+.rank-2 { background: linear-gradient(#f3f3ff, #a9a9c9); color: #25253a; box-shadow: 0 3px 0 #6b6b88; }
+.rank-3 { background: linear-gradient(#ffb27a, #c0602a); color: #3a1800; box-shadow: 0 3px 0 #7a3510; }
+
+
+/* ---------- Animated background scene (markup lives in base.html) ---------- */
+:root {
+--sky-far: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%221600%22 height=%22300%22 viewBox=%220 0 1600 300%22%3E%3Cg fill=%22%231d1050%22%3E%3Crect x=%220%22 y=%22171%22 width=%2270%22 height=%22129%22/%3E%3Crect x=%2270%22 y=%22147%22 width=%22106%22 height=%22153%22/%3E%3Crect x=%22176%22 y=%22103%22 width=%22105%22 height=%22197%22/%3E%3Cpath d=%22M188.6 103 A39.9 43.89 0 0 1 268.4 103Z%22/%3E%3Crect x=%22227.0%22 y=%2243.11%22 width=%223%22 height=%2216%22/%3E%3Ccircle cx=%22228.5%22 cy=%2241.11%22 r=%223.5%22/%3E%3Crect x=%22281%22 y=%22165%22 width=%2295%22 height=%22135%22/%3E%3Crect x=%22376%22 y=%22168%22 width=%2259%22 height=%22132%22/%3E%3Crect x=%22387.8%22 y=%22156%22 width=%2235.4%22 height=%2212%22/%3E%3Crect x=%22435%22 y=%22181%22 width=%2270%22 height=%22119%22/%3E%3Crect x=%22505%22 y=%22167%22 width=%2252%22 height=%22133%22/%3E%3Cpath d=%22M512.28 167 C512.28 132.0 525.0 111.0 531.0 97 C537.0 111.0 549.72 132.0 549.72 167Z%22/%3E%3Crect x=%22530.0%22 y=%2283%22 width=%222%22 height=%2214%22/%3E%3Crect x=%22557%22 y=%22137%22 width=%2285%22 height=%22163%22/%3E%3Crect x=%22642%22 y=%22148%22 width=%2250%22 height=%22152%22/%3E%3Crect x=%22692%22 y=%22126%22 width=%2294%22 height=%22174%22/%3E%3Crect x=%22710.8%22 y=%22114%22 width=%2256.4%22 height=%2212%22/%3E%3Crect x=%22786%22 y=%22126%22 width=%2254%22 height=%22174%22/%3E%3Crect x=%22840%22 y=%22153%22 width=%22107%22 height=%22147%22/%3E%3Crect x=%22886.5%22 y=%2258%22 width=%2214%22 height=%2295%22/%3E%3Crect x=%22882.5%22 y=%22100.75%22 width=%2222%22 height=%224%22/%3E%3Cpath d=%22M884.5 58 A9 10 0 0 1 902.5 58Z%22/%3E%3Crect x=%22892.5%22 y=%2240%22 width=%222%22 height=%229%22/%3E%3Crect x=%22947%22 y=%22147%22 width=%2267%22 height=%22153%22/%3E%3Crect x=%221014%22 y=%22174%22 width=%2250%22 height=%22126%22/%3E%3Crect x=%221024.0%22 y=%22162%22 width=%2230.0%22 height=%2212%22/%3E%3Crect x=%221064%22 y=%22138%22 width=%2251%22 height=%22162%22/%3E%3Crect x=%221115%22 y=%22140%22 width=%2259%22 height=%22160%22/%3E%3Crect x=%221142.5%22 y=%22100%22 width=%224%22 height=%2240%22/%3E%3Crect x=%221174%22 y=%22110%22 width=%2265%22 height=%22190%22/%3E%3Crect x=%221239%22 y=%22111%22 width=%2266%22 height=%22189%22/%3E%3Crect x=%221252.2%22 y=%2299%22 width=%2239.6%22 height=%2212%22/%3E%3Crect x=%221305%22 y=%22105%22 width=%2299%22 height=%22195%22/%3E%3Crect x=%221404%22 y=%22166%22 width=%2296%22 height=%22134%22/%3E%3Crect x=%221423.2%22 y=%22154%22 width=%2257.599999999999994%22 height=%2212%22/%3E%3Crect x=%221500%22 y=%22162%22 width=%22100%22 height=%22138%22/%3E%3Crect x=%221520.0%22 y=%22150%22 width=%2260.0%22 height=%2212%22/%3E%3C/g%3E%3Crect x=%228%22 y=%22181%22 width=%224%22 height=%226%22 fill=%22%237a3cff%22/%3E%3Crect x=%2251%22 y=%22181%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%228%22 y=%22229%22 width=%224%22 height=%226%22 fill=%22%237a3cff%22/%3E%3Crect x=%2219%22 y=%22229%22 width=%224%22 height=%226%22 fill=%22%237a3cff%22/%3E%3Crect x=%2278%22 y=%22173%22 width=%224%22 height=%226%22 fill=%22%237a3cff%22/%3E%3Crect x=%2278%22 y=%22221%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22117%22 y=%22269%22 width=%224%22 height=%226%22 fill=%22%237a3cff%22/%3E%3Crect x=%22142%22 y=%22269%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22235%22 y=%22129%22 width=%224%22 height=%226%22 fill=%22%237a3cff%22/%3E%3Crect x=%22328%22 y=%22223%22 width=%224%22 height=%226%22 fill=%22%237a3cff%22/%3E%3Crect x=%22328%22 y=%22287%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22406%22 y=%22210%22 width=%224%22 height=%226%22 fill=%22%237a3cff%22/%3E%3Crect x=%22380%22 y=%22227%22 width=%225%22 height=%2240%22 fill=%22%2319f3ff%22 opacity=%22.9%22/%3E%3Crect x=%22439%22 y=%22235%22 width=%225%22 height=%2236%22 fill=%22%2319f3ff%22 opacity=%22.9%22/%3E%3Crect x=%22600%22 y=%22179%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22611%22 y=%22179%22 width=%224%22 height=%226%22 fill=%22%237a3cff%22/%3E%3Crect x=%22661%22 y=%22174%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22752%22 y=%22152%22 width=%224%22 height=%226%22 fill=%22%237a3cff%22/%3E%3Crect x=%22752%22 y=%22168%22 width=%224%22 height=%226%22 fill=%22%237a3cff%22/%3E%3Crect x=%22700%22 y=%22184%22 width=%224%22 height=%226%22 fill=%22%237a3cff%22/%3E%3Crect x=%22739%22 y=%22248%22 width=%224%22 height=%226%22 fill=%22%237a3cff%22/%3E%3Crect x=%22819%22 y=%22216%22 width=%224%22 height=%226%22 fill=%22%237a3cff%22/%3E%3Crect x=%22790%22 y=%22204%22 width=%225%22 height=%2252%22 fill=%22%237a3cff%22 opacity=%22.9%22/%3E%3Crect x=%22913%22 y=%22195%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22887%22 y=%22211%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22861%22 y=%22227%22 width=%224%22 height=%226%22 fill=%22%237a3cff%22/%3E%3Crect x=%22951%22 y=%22216%22 width=%225%22 height=%2246%22 fill=%22%237a3cff%22 opacity=%22.9%22/%3E%3Crect x=%221045%22 y=%22248%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221084%22 y=%22148%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221084%22 y=%22212%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Ccircle cx=%221144.5%22 cy=%2298%22 r=%222.5%22 fill=%22%23ff2e93%22/%3E%3Crect x=%221134%22 y=%22150%22 width=%224%22 height=%226%22 fill=%22%237a3cff%22/%3E%3Crect x=%221182%22 y=%22120%22 width=%224%22 height=%226%22 fill=%22%237a3cff%22/%3E%3Crect x=%221206%22 y=%22152%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221182%22 y=%22232%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221194%22 y=%22280%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221178%22 y=%22196%22 width=%225%22 height=%2257%22 fill=%22%237a3cff%22 opacity=%22.9%22/%3E%3Crect x=%221247%22 y=%22265%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221243%22 y=%22196%22 width=%225%22 height=%2257%22 fill=%22%2319f3ff%22 opacity=%22.9%22/%3E%3Crect x=%221360%22 y=%22131%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221337%22 y=%22147%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221372%22 y=%22195%22 width=%224%22 height=%226%22 fill=%22%237a3cff%22/%3E%3Crect x=%221372%22 y=%22211%22 width=%224%22 height=%226%22 fill=%22%237a3cff%22/%3E%3Crect x=%221309%22 y=%22193%22 width=%225%22 height=%2258%22 fill=%22%237a3cff%22 opacity=%22.9%22/%3E%3Crect x=%221439%22 y=%22176%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221439%22 y=%22208%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221465%22 y=%22240%22 width=%224%22 height=%226%22 fill=%22%237a3cff%22/%3E%3Crect x=%221580%22 y=%22188%22 width=%224%22 height=%226%22 fill=%22%237a3cff%22/%3E%3Crect x=%221520%22 y=%22220%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221580%22 y=%22284%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3C/svg%3E");
+--sky-near: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%221600%22 height=%22300%22 viewBox=%220 0 1600 300%22%3E%3Cg fill=%22%230b0624%22%3E%3Crect x=%220%22 y=%22177%22 width=%2260%22 height=%22123%22/%3E%3Crect x=%2260%22 y=%22211%22 width=%2281%22 height=%2289%22/%3E%3Crect x=%2276.2%22 y=%22199%22 width=%2248.6%22 height=%2212%22/%3E%3Crect x=%22141%22 y=%22190%22 width=%2288%22 height=%22110%22/%3E%3Crect x=%22229%22 y=%22224%22 width=%2280%22 height=%2276%22/%3E%3Crect x=%22262.0%22 y=%22129%22 width=%2214%22 height=%2295%22/%3E%3Crect x=%22258.0%22 y=%22171.75%22 width=%2222%22 height=%224%22/%3E%3Cpath d=%22M260.0 129 A9 10 0 0 1 278.0 129Z%22/%3E%3Crect x=%22268.0%22 y=%22111%22 width=%222%22 height=%229%22/%3E%3Crect x=%22309%22 y=%22156%22 width=%2265%22 height=%22144%22/%3E%3Crect x=%22374%22 y=%22161%22 width=%2256%22 height=%22139%22/%3E%3Crect x=%22430%22 y=%22201%22 width=%2281%22 height=%2299%22/%3E%3Crect x=%22511%22 y=%22188%22 width=%2293%22 height=%22112%22/%3E%3Crect x=%22604%22 y=%22228%22 width=%22100%22 height=%2272%22/%3E%3Cpath d=%22M616.0 228 A38.0 41.800000000000004 0 0 1 692.0 228Z%22/%3E%3Crect x=%22652.5%22 y=%22170.2%22 width=%223%22 height=%2216%22/%3E%3Ccircle cx=%22654.0%22 cy=%22168.2%22 r=%223.5%22/%3E%3Crect x=%22704%22 y=%22162%22 width=%2272%22 height=%22138%22/%3E%3Crect x=%22718.4%22 y=%22150%22 width=%2243.199999999999996%22 height=%2212%22/%3E%3Crect x=%22776%22 y=%22161%22 width=%2272%22 height=%22139%22/%3E%3Crect x=%22848%22 y=%22169%22 width=%2285%22 height=%22131%22/%3E%3Crect x=%22933%22 y=%22172%22 width=%22107%22 height=%22128%22/%3E%3Crect x=%221040%22 y=%22174%22 width=%2267%22 height=%22126%22/%3E%3Crect x=%221071.5%22 y=%22134%22 width=%224%22 height=%2240%22/%3E%3Crect x=%221107%22 y=%22207%22 width=%22103%22 height=%2293%22/%3E%3Crect x=%221210%22 y=%22219%22 width=%2250%22 height=%2281%22/%3E%3Crect x=%221220.0%22 y=%22207%22 width=%2230.0%22 height=%2212%22/%3E%3Crect x=%221260%22 y=%22197%22 width=%2270%22 height=%22103%22/%3E%3Crect x=%221330%22 y=%22151%22 width=%2255%22 height=%22149%22/%3E%3Crect x=%221385%22 y=%22197%22 width=%2297%22 height=%22103%22/%3E%3Crect x=%221404.4%22 y=%22185%22 width=%2258.199999999999996%22 height=%2212%22/%3E%3Crect x=%221482%22 y=%22196%22 width=%2284%22 height=%22104%22/%3E%3Crect x=%221498.8%22 y=%22184%22 width=%2250.4%22 height=%2212%22/%3E%3Crect x=%221566%22 y=%22210%22 width=%2234%22 height=%2290%22/%3E%3C/g%3E%3Crect x=%2230%22 y=%22187%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%2241%22 y=%22203%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%2230%22 y=%22219%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%2241%22 y=%22267%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%2219%22 y=%22283%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%2268%22 y=%22221%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%2281%22 y=%22221%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%2294%22 y=%22221%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%2294%22 y=%22237%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%2281%22 y=%22253%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22107%22 y=%22269%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22120%22 y=%22269%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22161%22 y=%22200%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22173%22 y=%22216%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22149%22 y=%22264%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22197%22 y=%22264%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22209%22 y=%22264%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22161%22 y=%22280%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22173%22 y=%22280%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22209%22 y=%22280%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22288%22 y=%22234%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22263%22 y=%22250%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22250%22 y=%22282%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22263%22 y=%22282%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22275%22 y=%22282%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22354%22 y=%22166%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22317%22 y=%22182%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22329%22 y=%22182%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22354%22 y=%22182%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22329%22 y=%22198%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22342%22 y=%22214%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22354%22 y=%22214%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22329%22 y=%22230%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22317%22 y=%22246%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22354%22 y=%22278%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22412%22 y=%22187%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22382%22 y=%22219%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22382%22 y=%22267%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22392%22 y=%22267%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22402%22 y=%22267%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22451%22 y=%22211%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22464%22 y=%22211%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22490%22 y=%22259%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22438%22 y=%22275%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22464%22 y=%22275%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22477%22 y=%22275%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22532%22 y=%22198%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22519%22 y=%22214%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22583%22 y=%22214%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22570%22 y=%22230%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22519%22 y=%22246%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22532%22 y=%22246%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22570%22 y=%22246%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22583%22 y=%22262%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22519%22 y=%22278%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22558%22 y=%22278%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22583%22 y=%22278%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22624%22 y=%22238%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22672%22 y=%22238%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22672%22 y=%22254%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22648%22 y=%22270%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22660%22 y=%22270%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22684%22 y=%22270%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22624%22 y=%22286%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22672%22 y=%22286%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22712%22 y=%22172%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22746%22 y=%22172%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22757%22 y=%22172%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22757%22 y=%22188%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22723%22 y=%22204%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22712%22 y=%22220%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22757%22 y=%22236%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22712%22 y=%22252%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22757%22 y=%22252%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22829%22 y=%22187%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22818%22 y=%22203%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22818%22 y=%22219%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22795%22 y=%22251%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22829%22 y=%22267%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22856%22 y=%22179%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22879%22 y=%22211%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22902%22 y=%22211%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22856%22 y=%22227%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22868%22 y=%22227%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22890%22 y=%22227%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22902%22 y=%22227%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22856%22 y=%22243%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22890%22 y=%22243%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22868%22 y=%22259%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22890%22 y=%22259%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22902%22 y=%22275%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22914%22 y=%22275%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22852%22 y=%22228%22 width=%225%22 height=%2239%22 fill=%22%2319f3ff%22 opacity=%22.9%22/%3E%3Crect x=%22993%22 y=%22182%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22954%22 y=%22198%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22980%22 y=%22198%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22941%22 y=%22214%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22980%22 y=%22214%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22993%22 y=%22214%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221006%22 y=%22214%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%221019%22 y=%22214%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22941%22 y=%22230%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22954%22 y=%22230%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%22941%22 y=%22262%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22980%22 y=%22262%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%22993%22 y=%22262%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%22954%22 y=%22278%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Ccircle cx=%221073.5%22 cy=%22132%22 r=%222.5%22 fill=%22%23ff2e93%22/%3E%3Crect x=%221061%22 y=%22184%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221061%22 y=%22216%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%221074%22 y=%22232%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221086%22 y=%22232%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%221048%22 y=%22248%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%221165%22 y=%22217%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221127%22 y=%22233%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%221115%22 y=%22249%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%221127%22 y=%22249%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221190%22 y=%22281%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%221111%22 y=%22249%22 width=%225%22 height=%2228%22 fill=%22%2319f3ff%22 opacity=%22.9%22/%3E%3Crect x=%221218%22 y=%22229%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%221229%22 y=%22229%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221218%22 y=%22245%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221229%22 y=%22277%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%221241%22 y=%22277%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%221268%22 y=%22207%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%221300%22 y=%22207%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%221290%22 y=%22223%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%221300%22 y=%22223%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%221279%22 y=%22239%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%221290%22 y=%22239%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221268%22 y=%22255%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%221290%22 y=%22255%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%221300%22 y=%22255%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221279%22 y=%22271%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%221279%22 y=%22287%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%221351%22 y=%22177%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221338%22 y=%22193%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%221364%22 y=%22193%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221338%22 y=%22241%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%221351%22 y=%22257%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%221364%22 y=%22273%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%221434%22 y=%22207%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%221447%22 y=%22207%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%221434%22 y=%22255%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221447%22 y=%22287%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221460%22 y=%22287%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%221535%22 y=%22206%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%221490%22 y=%22222%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221501%22 y=%22222%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3Crect x=%221513%22 y=%22254%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%221583%22 y=%22220%22 width=%224%22 height=%226%22 fill=%22%23ff2e93%22/%3E%3Crect x=%221574%22 y=%22252%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221583%22 y=%22252%22 width=%224%22 height=%226%22 fill=%22%2319f3ff%22/%3E%3Crect x=%221583%22 y=%22284%22 width=%224%22 height=%226%22 fill=%22%23ffb627%22/%3E%3C/svg%3E");
+}
+.bg-scene { position: fixed; inset: 0; z-index: -2; pointer-events: none; overflow: hidden; }
+.bg-scene .stars {
+  position: absolute; inset: 0 0 40% 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent),
+    radial-gradient(1px 1px at 27% 42%, #cfe9ff, transparent),
+    radial-gradient(2px 2px at 41% 12%, #fff, transparent),
+    radial-gradient(1px 1px at 58% 33%, #ffd9f0, transparent),
+    radial-gradient(1.5px 1.5px at 73% 20%, #fff, transparent),
+    radial-gradient(1px 1px at 88% 46%, #cfe9ff, transparent),
+    radial-gradient(1px 1px at 94% 10%, #fff, transparent);
+  background-size: 520px 340px; animation: twinkle 5s ease-in-out infinite alternate;
+}
+@keyframes twinkle { from { opacity: .45; } to { opacity: 1; } }
+.bg-scene .aurora { position: absolute; inset: 0; opacity: .7; }
+.bg-scene .aurora::before, .bg-scene .aurora::after {
+  content: ""; position: absolute; width: 60vw; height: 42vh;
+}
+.bg-scene .aurora::before { left: -8vw; top: 6vh; background: radial-gradient(closest-side, rgba(255, 46, 147, .5), transparent); will-change: transform; animation: drift1 16s ease-in-out infinite alternate; }
+.bg-scene .aurora::after { right: -8vw; top: 16vh; background: radial-gradient(closest-side, rgba(25, 243, 255, .4), transparent); will-change: transform; animation: drift2 20s ease-in-out infinite alternate; }
+@keyframes drift1 { to { transform: translate(14vw, 8vh) scale(1.2); } }
+@keyframes drift2 { to { transform: translate(-16vw, -4vh) scale(1.15); } }
+/* swinging searchlights */
+.bg-scene .beam {
+  will-change: transform; position: absolute; bottom: 20vh; width: 16vw; height: 70vh; transform-origin: 50% 100%;
+  clip-path: polygon(46% 100%, 54% 100%, 100% 0, 0 0);
+  background: linear-gradient(to top, rgba(255,255,255,.28), rgba(255,255,255,0));
+}
+.bg-scene .beam-a { left: 18%; animation: sweepA 9s ease-in-out infinite alternate; }
+.bg-scene .beam-b { left: 70%; background: linear-gradient(to top, rgba(25,243,255,.3), rgba(25,243,255,0)); animation: sweepB 11s ease-in-out infinite alternate; }
+@keyframes sweepA { from { transform: rotate(-24deg); } to { transform: rotate(20deg); } }
+@keyframes sweepB { from { transform: rotate(22deg); } to { transform: rotate(-18deg); } }
+/* two-layer parallax skyline: domes, shikhara spire, minarets, neon signs */
+.bg-scene .skyline { position: absolute; left: 0; width: calc(100% + 1400px); background-repeat: repeat-x; background-position: 0 100%; will-change: transform; }
+.bg-scene .skyline.far { bottom: 17vh; height: 250px; background-image: var(--sky-far); background-size: 1333px 250px; opacity: .9; animation: slideFar 160s linear infinite; }
+.bg-scene .skyline.near { bottom: 13vh; height: 200px; background-image: var(--sky-near); background-size: 1067px 200px; animation: slideNear 90s linear infinite; }
+@keyframes slideFar { to { transform: translate3d(-1333px, 0, 0); } }
+@keyframes slideNear { to { transform: translate3d(-1067px, 0, 0); } }
+/* rising embers / diya sparks */
+.bg-scene .ember {
+  position: absolute; bottom: -10px; border-radius: 50%; opacity: 0;
+  animation: rise linear infinite;
+}
+@keyframes rise {
+  0% { transform: translate(0, 0); opacity: 0; }
+  12% { opacity: .9; }
+  100% { transform: translate(var(--dx, 40px), -105vh); opacity: 0; }
+}
+@media (max-width: 767px) { .bg-scene .beam { display: none; } }
+
+/* ---------- Ticker ---------- */
+.ticker-wrap { overflow: hidden; background: #0a0620; border-top: 2px solid var(--magenta); white-space: nowrap; }
+.ticker-move { display: inline-block; padding-left: 100%; animation: ticker 22s linear infinite; }
+@keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+
+@media (max-width: 767px) {
+  .vs-stage { height: 340px; }
+  .vs-strip .slot strong { font-size: .95rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

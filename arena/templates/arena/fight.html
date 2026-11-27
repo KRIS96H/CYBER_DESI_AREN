@@ -1,0 +1,141 @@
+{% extends "arena/base.html" %}
+{% load static %}
+{% block content %}
+<div id="gameContainer" class="neon-card p-3 position-relative">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <div>
+      <strong class="text-info hud-name">{{ p1.name }}</strong>
+      <span id="p1Rounds" class="ms-2 text-warning">○○</span>
+      <small class="text-secondary d-block">{{ p1.super_name }}</small>
+    </div>
+    <div class="text-center">
+      <div id="roundLabel" class="small text-secondary fw-semibold">ROUND 1</div>
+      <div id="timer" class="brand-font fs-3 text-warning timer-chip">60</div>
+    </div>
+    <div class="text-end">
+      <span id="p2Rounds" class="me-2 text-warning">○○</span>
+      <strong class="text-danger hud-name">{{ p2.name }}</strong>
+      <small class="text-secondary d-block">{{ p2.super_name }}</small>
+    </div>
+  </div>
+
+  <div class="position-relative arena-frame">
+    <canvas id="arenaCanvas" width="960" height="460" class="w-100 rounded border border-info border-opacity-50"></canvas>
+
+    <!-- Pause Overlay -->
+    <div id="pauseMenu" class="position-absolute top-0 start-0 w-100 h-100 d-none flex-column justify-content-center align-items-center rounded" style="background: rgba(9, 10, 20, 0.85);">
+      <h2 class="brand-font text-warning mb-1">CHAI BREAK</h2>
+      <p class="text-secondary small mb-3">Match Paused</p>
+      <button id="resumeBtn" class="btn btn-info fw-bold mb-2 px-4">Resume (Esc)</button>
+      <a href="{% url 'select_fighter' %}" class="btn btn-outline-danger btn-sm">Quit to Select</a>
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center text-secondary mt-3 controls-hint">
+    <span><strong>P1:</strong> A/D Move · W Jump · S Block · F Punch · G Kick · H Super</span>
+    <div>
+      <span class="me-3"><strong>Esc:</strong> Pause · <strong>P2:</strong> ←/→ ↑ ↓ · J/K/L</span>
+      <button type="button" id="fullscreenBtn" class="btn btn-sm btn-outline-info">⛶ Fullscreen</button>
+      <button type="button" id="soundBtn" class="btn btn-sm btn-outline-warning me-2">🔊 Sound On</button>
+    </div>
+  </div>
+
+  <div class="ticker-wrap mt-2 py-1 small text-info">
+    <div class="ticker-move">
+      BREAKING: Best-of-3 Match Live · Fill your golden Shakti bar to 100% for a Super Finisher · Defeat Boss fighters to unlock them on your roster!
+    </div>
+  </div>
+</div>
+
+<div id="resultBanner" class="neon-card p-4 text-center mt-3 d-none">
+  <h2 id="winnerText" class="brand-font text-warning"></h2>
+  <p id="unlockText" class="text-success fw-semibold"></p>
+  <p id="redirectText" class="text-secondary mb-3"></p>
+  <a href="{% url 'select_fighter' %}" class="btn btn-info me-2">Rematch / Select</a>
+  <a href="{% url 'leaderboard' %}" class="btn btn-outline-light">Leaderboard</a>
+  <button type="button" id="cancelRedirect" class="btn btn-sm btn-outline-info ms-2">Stay here</button>
+</div>
+
+<style>
+  /* Keep the background still during a match so the canvas gets all the GPU time */
+  body::before { animation: none; }
+  .bg-scene .aurora, .bg-scene .beam, .bg-scene .stars, #embers { display: none; }
+  .bg-scene .skyline { animation: none; }
+  #gameContainer:fullscreen {
+    background: #090a14;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+  #gameContainer:fullscreen #arenaCanvas {
+    max-height: 78vh;
+    object-fit: contain;
+  }
+</style>
+
+<script>
+  const GAME_CONFIG = {
+    mode: "{{ mode }}",
+    difficulty: "{{ difficulty }}",
+    stage: "{{ stage }}",
+    stageImages: {
+      chowk:         "{% static 'images/stages/chowk.png' %}?v={% now 'U' %}",
+      ghat:          "{% static 'images/stages/ghat.png' %}?v={% now 'U' %}",
+      metro:         "{% static 'images/stages/metro.png' %}?v={% now 'U' %}",
+      subway_temple: "{% static 'images/stages/subway_temple.png' %}?v={% now 'U' %}",
+      cairo:         "{% static 'images/stages/cairo.png' %}?v={% now 'U' %}"
+    },
+    spriteSheets: {
+      agni: "{% static 'images/fighters/agni_spritesheet.png' %}?v={% now 'U' %}",
+      volt: "{% static 'images/fighters/volt_spritesheet.png' %}?v={% now 'U' %}",
+      shadow: "{% static 'images/fighters/shadow_spritesheet.png' %}?v={% now 'U' %}",
+      mech_guru: "{% static 'images/fighters/mech_guru_spritesheet.png' %}?v={% now 'U' %}"
+    },
+    audio: {
+      bgm: "{% static 'audio/bgm.mp3' %}?v={% now 'U' %}",
+      punch:      "{% static 'audio/punch.mp3' %}",
+      kick:       "{% static 'audio/kick.mp3' %}",
+      block:      "{% static 'audio/block.mp3' %}",
+      superMove:  "{% static 'audio/super.mp3' %}",
+      roundStart: "{% static 'audio/round_start.mp3' %}",
+      ko:         "{% static 'audio/ko.mp3' %}"
+    },
+    saveUrl: "{% url 'save_match' %}",
+    leaderboardUrl: "{% url 'leaderboard' %}",
+    username: "{% if user.is_authenticated %}{{ user.username|escapejs }}{% endif %}",
+    csrfToken: "{{ csrf_token }}",
+    p1: { id: {{ p1.id }}, name: "{{ p1.name }}", color: "{{ p1.primary_color }}", maxHp: {{ p1.hp }}, atk: {{ p1.attack_power }}, speed: {{ p1.speed }}, superName: "{{ p1.super_name }}" },
+    p2: { id: {{ p2.id }}, name: "{{ p2.name }}", color: "{{ p2.primary_color }}", maxHp: {{ p2.hp }}, atk: {{ p2.attack_power }}, speed: {{ p2.speed }}, superName: "{{ p2.super_name }}" }
+  };
+
+  const gameContainer = document.getElementById("gameContainer");
+  const fullscreenBtn = document.getElementById("fullscreenBtn");
+
+  fullscreenBtn.addEventListener("click", () => {
+    if (!document.fullscreenElement) {
+      gameContainer.requestFullscreen();
+      fullscreenBtn.textContent = "✕ Exit Fullscreen";
+    } else {
+      document.exitFullscreen();
+      fullscreenBtn.textContent = "⛶ Fullscreen";
+    }
+  });
+
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement) {
+      fullscreenBtn.textContent = "⛶ Fullscreen";
+    }
+  });
+
+  const soundBtn = document.getElementById("soundBtn");
+  soundBtn.addEventListener("click", () => {
+    const muted = SFX.toggleMute();
+    soundBtn.textContent = muted ? "🔇 Muted" : "🔊 Sound On";
+  });
+</script>
+<script src="{% static 'js/sound.js' %}?v={% now 'U' %}"></script>
+<script src="{% static 'js/fighter.js' %}?v={% now 'U' %}"></script>
+<script src="{% static 'js/ai.js' %}?v={% now 'U' %}"></script>
+<script src="{% static 'js/game.js' %}?v={% now 'U' %}"></script>
+{% endblock %}

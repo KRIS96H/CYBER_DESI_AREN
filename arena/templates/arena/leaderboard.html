@@ -1,0 +1,50 @@
+{% extends "arena/base.html" %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="neon-card p-4">
+      <h4 class="brand-font text-info mb-3">TOP FIGHTERS</h4>
+      <div class="table-responsive">
+        <table class="table table-dark table-striped align-middle mb-0">
+          <thead><tr><th>#</th><th>Player</th><th>Wins</th><th>Losses</th><th>Streak</th></tr></thead>
+          <tbody>
+            {% for p in top_players %}
+              <tr>
+                <td><span class="rank {% if forloop.counter <= 3 %}rank-{{ forloop.counter }}{% endif %}">{{ forloop.counter }}</span></td>
+                <td class="fw-bold">{{ p.user.username }}</td>
+                <td class="text-success">{{ p.wins }}</td>
+                <td class="text-danger">{{ p.losses }}</td>
+                <td class="text-warning">{{ p.win_streak }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-center text-secondary">No matches played yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="neon-card p-4">
+      <h4 class="brand-font text-info mb-3">RECENT MATCHES</h4>
+      <div class="table-responsive">
+        <table class="table table-dark table-striped align-middle mb-0">
+          <thead><tr><th>Player</th><th>Matchup</th><th>Result</th><th>Score</th></tr></thead>
+          <tbody>
+            {% for m in recent_matches %}
+              <tr>
+                <td class="fw-bold">{{ m.player.username }}</td>
+                <td>{{ m.player_fighter.name }} vs {{ m.opponent_fighter.name }}</td>
+                <td><span class="badge {% if m.result == 'WIN' %}bg-success{% else %}bg-danger{% endif %}">{{ m.result }}</span></td>
+                <td>{{ m.score }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-center text-secondary">No match history yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "arena/base.html" %}
+{% load static %}
+{% block content %}
+<h2 class="brand-font text-info mb-3">SELECT YOUR FIGHTERS</h2>
+
+<div class="neon-card p-4 mb-4">
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <label class="form-label small text-secondary fw-bold">MODE</label>
+      <select id="modeSelect" class="form-select bg-dark text-light border-info">
+        <option value="cpu">1P vs CPU</option>
+        <option value="2p">2P Local (Same Keyboard)</option>
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label small text-secondary fw-bold">CPU DIFFICULTY</label>
+      <select id="diffSelect" class="form-select bg-dark text-light border-info">
+        <option value="easy">Easy</option>
+        <option value="normal" selected>Normal</option>
+        <option value="hard">Hard</option>
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label small text-secondary fw-bold">STAGE</label>
+      <select id="stageSelect" class="form-select bg-dark text-light border-info">
+        <option value="chowk">Neon Chandni Chowk</option>
+        <option value="ghat">Cyber Ghat</option>
+        <option value="metro">Skyline Metro</option>
+        <option value="subway_temple">Subway Temple</option>
+        <option value="cairo">Cairo</option>
+      </select>
+    </div>
+  </div>
+
+  <input type="hidden" id="p1Input">
+  <input type="hidden" id="p2Input">
+
+  <div class="vs-strip">
+    <div class="slot slot-p1"><small>Player 1</small><strong id="p1Slot">Pick a fighter</strong></div>
+    <div class="vs-mini">VS</div>
+    <div class="slot slot-p2"><small>Opponent</small><strong id="p2Slot">Pick a fighter</strong></div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4">
+    <span id="pickStatus" class="text-warning fw-semibold">Step 1: Click a fighter for Player 1</span>
+    <button type="button" id="fightBtn" class="btn btn-danger btn-lg brand-font fw-bold px-5">FIGHT!</button>
+  </div>
+
+  <div class="row g-4">
+    {% for f in fighters %}
+      <div class="col-6 col-md-3">
+        <div class="neon-card p-3 fighter-card h-100" data-tilt="10"
+             data-id="{{ f.id }}"
+             data-name="{{ f.name }}"
+             data-unlocked="{% if f.id in unlocked_ids %}true{% else %}false{% endif %}">
+          <div class="portrait">
+            <span class="portrait-fallback">{{ f.name|slice:":1" }}</span>
+            <img src="{% static 'images/portraits/' %}{{ f.name|lower }}_portrait.png" alt="{{ f.name }}" onerror="this.remove()">
+          </div>
+          <div class="info">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge" style="background: {{ f.primary_color }}; color: #000;">{{ f.name }}</span>
+              {% if f.is_boss %}<span class="badge bg-warning text-dark">BOSS</span>{% endif %}
+            </div>
+            <p class="small text-secondary mb-1">{{ f.title }}</p>
+            <p class="small mb-1">HP: <strong>{{ f.hp }}</strong> | ATK: <strong>{{ f.attack_power }}</strong></p>
+            <p class="small text-info mb-0">Super: {{ f.super_name }}</p>
+            {% if f.id not in unlocked_ids %}
+              <span class="badge bg-secondary mt-2">🔒 Defeat as P2 to unlock</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-danger">No fighters found in context.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+  let picking = 1;
+  const p1Input = document.getElementById("p1Input");
+  const p2Input = document.getElementById("p2Input");
+  const p1Slot = document.getElementById("p1Slot");
+  const p2Slot = document.getElementById("p2Slot");
+  const pickStatus = document.getElementById("pickStatus");
+  const fightBtn = document.getElementById("fightBtn");
+
+  document.querySelectorAll(".fighter-card").forEach(card => {
+    card.addEventListener("click", () => {
+      const id = card.dataset.id;
+      const name = card.dataset.name;
+      const unlocked = card.dataset.unlocked === "true";
+
+      if (picking === 1) {
+        if (!unlocked) { alert("Defeat this Boss first to unlock as Player 1!"); return; }
+        document.querySelectorAll(".selected-p1").forEach(el => el.classList.remove("selected-p1"));
+        card.classList.add("selected-p1");
+        p1Input.value = id;
+        p1Slot.textContent = name;
+        picking = 2;
+        pickStatus.textContent = `P1: ${name} — Now click Opponent (P2 / CPU)`;
+      } else {
+        document.querySelectorAll(".selected-p2").forEach(el => el.classList.remove("selected-p2"));
+        card.classList.add("selected-p2");
+        p2Input.value = id;
+        p2Slot.textContent = name;
+        picking = 1;
+        pickStatus.textContent = `Ready! Click FIGHT! (or click a card to re-pick P1)`;
+      }
+    });
+  });
+
+  fightBtn.addEventListener("click", () => {
+    if (!p1Input.value || !p2Input.value) {
+      alert("Please select both Player 1 and an Opponent first!");
+      return;
+    }
+    const mode = document.getElementById("modeSelect").value;
+    const diff = document.getElementById("diffSelect").value;
+    const stage = document.getElementById("stageSelect").value;
+    window.location.href = `{% url 'fight_arena' %}?mode=${mode}&diff=${diff}&stage=${stage}&p1=${p1Input.value}&p2=${p2Input.value}`;
+  });
+</script>
+{% endblock %}
