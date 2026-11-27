@@ -1,5 +1,6 @@
 # Cyber-Desi Arena
 A 1v1 neon street-fighter game built with Django.
+https://kris96h.pythonanywhere.com/
 
 ## Run locally
 ```
