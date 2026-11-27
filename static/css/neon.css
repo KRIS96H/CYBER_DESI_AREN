@@ -329,6 +329,3 @@ body::after {
   .vs-stage { height: 340px; }
   .vs-strip .slot strong { font-size: .95rem; }
 }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-}

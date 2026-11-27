@@ -43,12 +43,13 @@
   </main>
 
   <script>
-    /* 3D tilt: any element with data-tilt follows the pointer. data-tilt="6" sets max degrees. */
+    /* 3D tilt: any element with data-tilt follows the pointer. data-tilt="6" sets max degrees.
+       Runs on every PC (no reduced-motion / hover media checks); only touch input is ignored. */
     (function () {
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(hover: hover)').matches) return;
       document.querySelectorAll('[data-tilt]').forEach(function (el) {
         var max = parseFloat(el.dataset.tilt) || 12;
         el.addEventListener('pointermove', function (e) {
+          if (e.pointerType === 'touch') return;
           var r = el.getBoundingClientRect();
           var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
           el.style.setProperty('--ry', ((x - .5) * max * 2) + 'deg');
@@ -66,9 +67,8 @@
     })();
   </script>
   <script>
-    /* Rising embers in the background (skipped for reduced motion) */
+    /* Rising embers in the background */
     (function () {
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       var box = document.getElementById('embers'), cols = ['#ffb627', '#ff2e93', '#19f3ff'];
       for (var i = 0; i < 14; i++) {
         var s = document.createElement('span'), size = 2 + Math.random() * 4, c = cols[i % 3];

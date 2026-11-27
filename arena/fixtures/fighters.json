@@ -1,0 +1,62 @@
+[
+{
+  "model": "arena.fighter",
+  "pk": 1,
+  "fields": {
+    "name": "Volt",
+    "title": "Neon Striker",
+    "super_name": "Vajra Overdrive",
+    "primary_color": "#00f0ff",
+    "hp": 100,
+    "attack_power": 10,
+    "speed": 7,
+    "is_boss": false,
+    "is_unlocked_by_default": true
+  }
+},
+{
+  "model": "arena.fighter",
+  "pk": 2,
+  "fields": {
+    "name": "Agni",
+    "title": "Solar Brawler",
+    "super_name": "Inferno Chakra",
+    "primary_color": "#ff5722",
+    "hp": 110,
+    "attack_power": 12,
+    "speed": 5,
+    "is_boss": false,
+    "is_unlocked_by_default": true
+  }
+},
+{
+  "model": "arena.fighter",
+  "pk": 3,
+  "fields": {
+    "name": "Shadow",
+    "title": "Cyber Phantom",
+    "super_name": "Zero-Day Slash",
+    "primary_color": "#a855f7",
+    "hp": 95,
+    "attack_power": 11,
+    "speed": 8,
+    "is_boss": false,
+    "is_unlocked_by_default": true
+  }
+},
+{
+  "model": "arena.fighter",
+  "pk": 4,
+  "fields": {
+    "name": "Mech-Guru",
+    "title": "Final Boss",
+    "super_name": "Matrix Protocol",
+    "primary_color": "#ffd700",
+    "hp": 140,
+    "attack_power": 14,
+    "speed": 6,
+    "is_boss": true,
+    "is_unlocked_by_default": false
+  }
+}
+]
