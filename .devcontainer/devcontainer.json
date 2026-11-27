@@ -1,0 +1,10 @@
+{
+  "name": "Cyber-Desi Arena",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "pip install -r requirements.txt && python manage.py migrate",
+  "postAttachCommand": "python manage.py runserver 0.0.0.0:8000",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": { "label": "Cyber-Desi Arena", "onAutoForward": "openBrowser" }
+  }
+}
