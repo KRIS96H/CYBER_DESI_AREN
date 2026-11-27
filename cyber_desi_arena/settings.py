@@ -11,7 +11,7 @@ SECRET_KEY = 'django-insecure-71gsmdgijt0zxq5)9ie0h=vzu%p@!=mv-ca2ma%n6-e3b+a%n8
 DEBUG = True
 
 ALLOWED_HOSTS = ["*"]
-CSRF_TRUSTED_ORIGINS = ["https://*.app.github.dev"]
+CSRF_TRUSTED_ORIGINS = ["https://*.app.github.dev", "https://KRIS96H.pythonanywhere.com"]
 
 
 # Application definition
